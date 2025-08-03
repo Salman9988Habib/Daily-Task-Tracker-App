@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Daily Task Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+
+        body {
+            background-color: rgb(14, 14, 16);
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+            color: rgb(255, 255, 255);
+        }
+
+        .container {
+            background-color: rgb(37, 37, 129);
+            width: 520px;
+            border-radius: 14px;
+            padding: 30px;
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.15);
+        }
+
+        h2 {
+            text-align: center;
+            color: rgb(0, 255, 225);
+            text-shadow: 0 0 5px rgb(188, 189, 157);
+        }
+
+        .date {
+            text-align: center;
+            color: rgb(136, 136, 170);
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: rgb(204, 204, 204);
+        }
+
+        .add-task {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .add-task input,
+        .add-task select,
+        .add-task button {
+            padding: 10px;
+            border-radius: 6px;
+            border: none;
+            font-size: 14px;
+        }
+
+        .add-task input {
+            flex: 1;
+            background-color: rgb(17, 17, 22);
+            color: rgb(82, 87, 85);
+        }
+
+        .add-task select {
+            background-color: rgb(17, 17, 22);
+            color: #74a78f;
+        }
+
+        .add-task button {
+            background: rgb(29, 83, 77);
+            color: rgb(26, 26, 30);
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .filters button {
+            padding: 6px 12px;
+            background: rgb(17, 17, 22);
+            color: rgb(118, 96, 199);
+            border: 1px solid rgb(125, 32, 153);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .filters .active {
+            background: rgb(0, 255, 136);
+            color: rgb(17, 17, 22);
+            font-weight: bold;
+        }
+
+        .task {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgb(68, 68, 68);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            background-color: rgb(42, 42, 46);
+        }
+
+        .task.completed .desc {
+            text-decoration: line-through;
+            color: rgb(136, 136, 136);
+        }
+
+        .desc {
+            flex: 1;
+            margin-left: 10px;
+            color: rgb(255, 255, 255);
+        }
+
+        .priority {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #000;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        .low {
+            background: rgb(0, 68, 255);
+        }
+
+        .medium {
+            background: rgb(36, 47, 71);
+        }
+
+        .high {
+            background: rgb(88, 69, 75);
+        }
+
+        .delete-btn {
+            background: rgb(53, 52, 52);
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .clear-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgb(133, 25, 75);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px;
+            }
+
+            .container {
+                width: 100%;
+                padding: 20px;
+            }
+
+            .add-task {
+                flex-direction: column;
+            }
+
+            .add-task input,
+            .add-task select,
+            .add-task button {
+                width: 100%;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filters button {
+                width: 100%;
+            }
+
+            .task {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .task input[type="checkbox"] {
+                margin-bottom: 8px;
+            }
+
+            .priority {
+                margin: 8px 0;
+            }
+
+            .delete-btn {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Daily Task Tracker</h2>
+        <div class="date" id="todayDate"></div>
+
+        <div class="stats">
+            <span id="totalTasks">0 Total</span>
+            <span id="completedTasks">0 Completed</span>
+            <span id="pendingTasks">0 Pending</span>
+        </div>
+
+        <div class="add-task">
+            <input type="text" id="taskInput" placeholder="Enter a new task">
+            <select id="prioritySelect">
+                <option value="low">Low Priority</option>
+                <option value="medium">Medium Priority</option>
+                <option value="high">High Priority</option>
+            </select>
+            <button onclick="addTask()">Add Task</button>
+        </div>
+
+        <div class="filters">
+            <button onclick="filterTasks('all')" class="active">All Tasks</button>
+            <button onclick="filterTasks('pending')">Pending</button>
+            <button onclick="filterTasks('completed')">Completed</button>
+            <button onclick="filterTasks('high')">High Priority</button>
+            <button onclick="filterTasks('medium')">Medium Priority</button>
+            <button onclick="filterTasks('low')">Low Priority</button>
+        </div>
+
+        <div id="taskList"></div>
+
+        <button class="clear-btn" onclick="clearCompleted()">CLEAR COMPLETED TASKS</button>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById("taskInput");
+        const prioritySelect = document.getElementById("prioritySelect");
+        const taskList = document.getElementById("taskList");
+        const totalTasks = document.getElementById("totalTasks");
+        const completedTasks = document.getElementById("completedTasks");
+        const pendingTasks = document.getElementById("pendingTasks");
+        const todayDate = document.getElementById("todayDate");
+
+        let tasks = [];
+        let filter = "all";
+
+        todayDate.textContent = new Date().toLocaleDateString("en-US", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        });
+
+        function addTask() {
+            const text = taskInput.value.trim();
+            const priority = prioritySelect.value;
+            if (text === "") return;
+            const task = {
+                id: Date.now(),
+                text,
+                completed: false,
+                priority,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+            tasks.push(task);
+            taskInput.value = "";
+            renderTasks();
+        }
+
+        function toggleTask(id) {
+            tasks = tasks.map(task =>
+                task.id === id ? { ...task, completed: !task.completed } : task
+            );
+            renderTasks();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            renderTasks();
+        }
+
+        function clearCompleted() {
+            tasks = tasks.filter(task => !task.completed);
+            renderTasks();
+        }
+
+        function filterTasks(type) {
+            filter = type;
+            document.querySelectorAll(".filters button").forEach(btn => btn.classList.remove("active"));
+            event.target.classList.add("active");
+            renderTasks();
+        }
+
+        function renderTasks() {
+            taskList.innerHTML = "";
+            let filtered = tasks;
+            if (filter === "pending") filtered = tasks.filter(task => !task.completed);
+            else if (filter === "completed") filtered = tasks.filter(task => task.completed);
+            else if (["low", "medium", "high"].includes(filter)) filtered = tasks.filter(task => task.priority === filter);
+
+            filtered.forEach(task => {
+                const div = document.createElement("div");
+                div.className = `task ${task.completed ? "completed" : ""}`;
+                div.innerHTML = `
+                <input type="checkbox" ${task.completed ? "checked" : ""} onchange="toggleTask(${task.id})">
+                <span class="desc">${task.text}</span>
+                <span class="priority ${task.priority}">${task.priority.toUpperCase()}</span>
+                <span style="font-size: 12px; color: gray; margin-right: 8px;">${task.time}</span>
+                <button class="delete-btn" onclick="deleteTask(${task.id})">DELETE</button>
+            `;
+                taskList.appendChild(div);
+            });
+
+            totalTasks.textContent = `${tasks.length} Total`;
+            completedTasks.textContent = `${tasks.filter(t => t.completed).length} Completed`;
+            pendingTasks.textContent = `${tasks.filter(t => !t.completed).length} Pending`;
+        }
+    </script>
+
+</body>
+
+</html>
